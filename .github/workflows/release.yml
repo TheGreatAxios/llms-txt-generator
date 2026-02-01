@@ -1,0 +1,74 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install
+
+      - name: Build
+        run: bun run build
+
+      - name: Create release tarball
+        run: |
+          VERSION=${GITHUB_REF#refs/tags/v}
+          tar -czvf llms-txt-${VERSION}.tar.gz \
+            --exclude=node_modules \
+            --exclude=.git \
+            --exclude=.github \
+            --exclude=dist \
+            .
+
+      - name: Get checksum
+        id: checksum
+        run: |
+          VERSION=${GITHUB_REF#refs/tags/v}
+          SHA256=$(sha256sum llms-txt-${VERSION}.tar.gz | awk '{print $1}')
+          echo "sha256=$SHA256" >> $GITHUB_OUTPUT
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: llms-txt-${{ steps.checksum.outputs.version }}.tar.gz
+          generate_release_notes: true
+          body: |
+            ## Install
+
+            **Via npm:**
+            ```bash
+            bun add -g llms-txt-generator
+            # or
+            npm install -g llms-txt-generator
+            ```
+
+            **From binary:**
+            ```bash
+            bun install
+            bun run build
+            sudo ln -s $(pwd)/dist/llms-txt /usr/local/bin/llms-txt
+            ```
+
+            ## Usage
+
+            ```bash
+            llms-txt init
+            llms-txt generate --mode local
+            llms-txt hook install
+            ```
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

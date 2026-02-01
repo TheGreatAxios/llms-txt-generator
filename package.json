@@ -1,0 +1,45 @@
+{
+  "name": "llms-txt-generator",
+  "version": "0.1.0",
+  "description": "Generate llms.txt files from local codebases or websites using local or hosted LLMs",
+  "type": "module",
+  "main": "./src/cli.ts",
+  "bin": {
+    "llms-txt": "./bin/llms-txt"
+  },
+  "scripts": {
+    "dev": "bun run src/cli.ts",
+    "build": "mkdir -p dist && bun build --target bun --outfile dist/llms-txt src/cli.ts && chmod +x dist/llms-txt",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src",
+    "format": "prettier --write src",
+    "test": "bun test"
+  },
+  "keywords": [
+    "llms.txt",
+    "llm",
+    "documentation",
+    "code-generator"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "chalk": "^5.4.1",
+    "cheerio": "^1.0.0",
+    "commander": "^13.1.0",
+    "glob": "^11.0.0",
+    "marked": "^15.0.4",
+    "ora": "^8.1.1",
+    "openai": "^4.77.3",
+    "typescript": "^5.7.3",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.6",
+    "bun-types": "^1.1.43",
+    "eslint": "^9.18.0",
+    "prettier": "^3.4.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
